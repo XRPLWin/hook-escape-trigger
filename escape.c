@@ -57,7 +57,7 @@
  *               a Cron schedule (CronSet) should run it: a Cron runs the hook
  *               as a weak party.
  *
- * Build: ./build.sh (the xahaucards toolchain images).
+ * Build: ./build.sh (docker; the toolchain is in the Dockerfile).
  */
 
 #include "hookapi.h"

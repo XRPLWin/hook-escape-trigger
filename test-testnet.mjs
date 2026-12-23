@@ -1,17 +1,15 @@
-// Live test of escape.c + switch.c on Xahau Testnet with faucet accounts.
-// Run ./build.sh first. Reuse accounts: SEEDS=user,dest,org,gw node test-testnet.mjs
-// Skip the faucet: FUNDER=<seed of a funded Testnet account> node test-testnet.mjs
-// Needs the xahau npm packages of the xahaucards project (XAHAUCARDS=/path to override).
-import { createRequire } from 'node:module';
+// Live test of escape.c + switch.c on Xahau Testnet: lock, sweep and expiry.
+// Run `npm install` and `./build.sh` first, then: node test-testnet.mjs
+// Accounts come from the faucet (about one a minute) unless given:
+//   SEEDS=user,dest,org,gw node test-testnet.mjs        reuse accounts
+//   FUNDER=<seed of a funded Testnet account> node ...  create them from it
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, resolve } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Client, Wallet, encode } from 'xahau';
+import { decodeAccountID } from 'xahau-address-codec';
 const HERE = dirname(fileURLToPath(import.meta.url));
-const XC = process.env.XAHAUCARDS ?? resolve(HERE, '../../../../xahaucards.com');
-const require = createRequire(XC + '/package.json');
-const { Client, Wallet, encode } = require('xahau');
-const { decodeAccountID } = require('xahau-address-codec');
 
 const WS = 'wss://xahau-test.net', NID = 21338;
 const DIR = HERE + '/build/';

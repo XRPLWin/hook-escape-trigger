@@ -77,7 +77,7 @@ lines and SetHook are not affected. Three side effects:
   insufficient-fee error.
 - **Switch on means the host stops working.** Every outgoing transaction is rejected, so heartbeats
   stop and the host goes inactive. This is intended: the account is being evacuated.
-- **It can run alongside [hostguard](../evernode-hostguard/hostguard.c).** hostguard only limits
+- **It can run alongside hostguard,** a separate hook sample for Evernode hosts. hostguard only limits
   transactions signed with the master key. The sweep payments are emitted by the hook and carry no
   signing key, so hostguard lets them through. This is from reading the code; the two have not been
   tested together.
@@ -90,6 +90,20 @@ outgoing triggers separately (HookOnIncoming / HookOnOutgoing): run on every out
 on Invoke and Cron for incoming ones. Check that the amendment is enabled on Mainnet before relying
 on it.
 
+## Build and test
+
+You need docker and node (20 or later).
+
+```sh
+npm install
+./build.sh               # build/escape.wasm and build/switch.wasm, checked by guard-checker
+node test-testnet.mjs    # live test on Xahau Testnet
+```
+
+The first `./build.sh` builds the toolchain images from the `Dockerfile` (clang and hook-cleaner,
+guard-checker), pinned to fixed versions. It prints each hook's HookHash: compare it with the
+HookHash of a hook installed on ledger to confirm the code there is this code.
+
 ## Files
 
 - `escape.c`: the hook, installed on each protected account.
@@ -97,10 +111,11 @@ on it.
   the switch on or off by sending itself an Invoke with the parameters `KEY` (32 bytes) and `VAL`
   (`01` for on, `00` for off). Install it with HookOn set to Invoke only. Its namespace is the `NS`
   that `escape.c` is given.
-- `build.sh`: builds both hooks with the xahaucards hook toolchain (its Docker images and headers)
-  and runs guard-checker on them.
-- `test-testnet.mjs`: a live test on Xahau Testnet: lock, sweep and expiry. Run `./build.sh` first.
-  It takes accounts from the faucet (about one a minute), or creates them from a funded Testnet
+- `build.sh`: builds both hooks and runs guard-checker on them.
+- `Dockerfile`: the toolchain images `build.sh` uses.
+- `include/`: the hook API headers, copied unchanged from
+  [xahaud](https://github.com/Xahau/xahaud) (ISC license, see `include/README.md`).
+- `test-testnet.mjs`: a live test on Xahau Testnet: lock, sweep and expiry. It takes accounts from the faucet (about one a minute), or creates them from a funded Testnet
   account with `FUNDER=<seed>`.
 
 ## Limits
@@ -113,3 +128,7 @@ on it.
 - If a second sweep lands while an earlier one is still pending, it fails with a tec code and costs
   one fee. Nothing is lost.
 - The Cron path has not been tested yet. The Testnet test triggers the sweep with Invokes.
+
+## License
+
+MIT, see `LICENSE`. The headers in `include/` are xahaud's, under the ISC license.

@@ -1,0 +1,14 @@
+{
+    "name": "hook-escape-trigger",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "scripts": {
+        "build": "./build.sh",
+        "test:testnet": "node test-testnet.mjs"
+    },
+    "dependencies": {
+        "xahau": "4.1.1",
+        "xahau-address-codec": "5.0.0"
+    }
+}
